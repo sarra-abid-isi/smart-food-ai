@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Log in') }}{% endblock %}
+{% block content %}
+<div class="sf-auth">
+  <div>
+    <div class="sf-auth-mark"><img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="" width="64" height="64"></div>
+    <div class="card sf-card"><div class="card-body p-4">
+      <h1 class="h4 mb-3 text-center">{{ _('Log in') }}</h1>
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label" for="email">{{ _('Email') }}</label>
+          <input class="form-control" type="email" id="email" name="email" value="{{ email }}" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">{{ _('Password') }}</label>
+          <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password">
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
+          <label class="form-check-label" for="remember">{{ _('Remember me') }}</label>
+        </div>
+        <button class="btn btn-success w-100" type="submit">{{ _('Log in') }}</button>
+      </form>
+      <p class="small text-muted mt-3 mb-0">{{ _('No account yet?') }} <a href="{{ url_for('auth.register') }}">{{ _('Sign up') }}</a></p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

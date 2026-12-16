@@ -1,0 +1,190 @@
+{
+  "model_version": "mobilenet_v3_small-20261112-d9c0e740",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "colab": true,
+    "run_started_utc": "2026-11-12T20:18:37+00:00"
+  },
+  "dataset": {
+    "name": "Fruits-360 (100x100)",
+    "source": "https://github.com/fruits-360/fruits-360-100x100.git",
+    "commit": "bed1c24ee70de1569272de3882fbde88211c08b5",
+    "commit_date": "2026-10-27T10:23:18+02:00",
+    "downloaded_utc": "2026-11-12T20:19:41+00:00"
+  },
+  "class_mapping": {
+    "apple": [
+      "Apple 10",
+      "Apple 11",
+      "Apple 12",
+      "Apple 13",
+      "Apple 14",
+      "Apple 17",
+      "Apple 18",
+      "Apple 19",
+      "Apple 20",
+      "Apple 21",
+      "Apple 22",
+      "Apple 23",
+      "Apple 5",
+      "Apple 6",
+      "Apple 7",
+      "Apple 8",
+      "Apple 9",
+      "Apple Braeburn 1",
+      "Apple Crimson Snow 1",
+      "Apple Golden 1",
+      "Apple Golden 2",
+      "Apple Golden 3",
+      "Apple Granny Smith 1",
+      "Apple Pink Lady 1",
+      "Apple Red 1",
+      "Apple Red 2",
+      "Apple Red 3",
+      "Apple Red Delicious 1",
+      "Apple Red Yellow 1",
+      "Apple Red Yellow 2"
+    ],
+    "banana": [
+      "Banana 1",
+      "Banana 2",
+      "Banana 3",
+      "Banana 4",
+      "Banana Lady Finger 1",
+      "Banana Red 1"
+    ],
+    "orange": [
+      "Orange 1",
+      "Orange 2",
+      "Orange 3",
+      "Orange 5",
+      "Orange peeled 1",
+      "orange 4"
+    ],
+    "lemon": [
+      "Lemon 1",
+      "Lemon Meyer 1"
+    ]
+  },
+  "split_method": "official Test folder = test; last 15% of frames per Training folder = val; exact copies and (if <30% of the split) same-16x16-phash images removed from val/test",
+  "duplicates_removed": {
+    "val": {
+      "removed": 0,
+      "rule": "exact + near-identical",
+      "near_identical_rate": 0.0
+    },
+    "test": {
+      "removed": 0,
+      "rule": "exact + near-identical",
+      "near_identical_rate": 0.0
+    }
+  },
+  "split_counts": {
+    "train": {
+      "apple": 60,
+      "banana": 60,
+      "orange": 60,
+      "lemon": 60,
+      "TOTAL": 240
+    },
+    "val": {
+      "apple": 20,
+      "banana": 20,
+      "orange": 20,
+      "lemon": 20,
+      "TOTAL": 80
+    },
+    "test": {
+      "apple": 20,
+      "banana": 20,
+      "orange": 20,
+      "lemon": 20,
+      "TOTAL": 80
+    }
+  },
+  "quick_test": true,
+  "seed": 42,
+  "model_comparison_on_validation": [
+    {
+      "model": "baseline_cnn",
+      "val_acc": 0.6875,
+      "val_macro_f1": 0.6429,
+      "params_M": 0.2421,
+      "size_MB": 0.9822,
+      "cpu_latency_ms": 51.5571,
+      "deployable": false
+    },
+    {
+      "model": "efficientnet_b0",
+      "val_acc": 0.525,
+      "val_macro_f1": 0.4258,
+      "params_M": 4.0127,
+      "size_MB": 16.3542,
+      "cpu_latency_ms": 40.5409,
+      "deployable": true
+    },
+    {
+      "model": "mobilenet_v3_small",
+      "val_acc": 0.7125,
+      "val_macro_f1": 0.703,
+      "params_M": 1.522,
+      "size_MB": 6.226,
+      "cpu_latency_ms": 8.8559,
+      "deployable": true
+    }
+  ],
+  "selected_model": "mobilenet_v3_small",
+  "thresholds": {
+    "min_top_score": 0.7,
+    "min_margin": 0.15
+  },
+  "threshold_stats_val": {
+    "val_coverage": 0.425,
+    "val_accuracy_when_accepted": 1.0,
+    "val_accuracy_when_flagged": 0.5
+  },
+  "test_metrics": {
+    "accuracy": 0.675,
+    "macro_precision": 0.801136,
+    "macro_recall": 0.675,
+    "macro_f1": 0.65625,
+    "n_images": 80,
+    "flagged_uncertain_rate": 0.65
+  },
+  "per_class_test": {
+    "apple": {
+      "precision": 0.875,
+      "recall": 0.35,
+      "f1-score": 0.5,
+      "support": 20.0
+    },
+    "banana": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "orange": {
+      "precision": 0.875,
+      "recall": 0.35,
+      "f1-score": 0.5,
+      "support": 20.0
+    },
+    "lemon": {
+      "precision": 0.4545,
+      "recall": 1.0,
+      "f1-score": 0.625,
+      "support": 20.0
+    }
+  },
+  "latency": {
+    "cpu_ms_per_image": 9.923059,
+    "gpu_ms_per_image": 4.919303,
+    "model_file_MB": 6.225969
+  },
+  "real_world_test": null
+}

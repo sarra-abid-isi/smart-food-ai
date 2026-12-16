@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, invalid with context %}
+{% block title %}{{ _('Sign up') }}{% endblock %}
+{% block content %}
+<div class="sf-auth">
+  <div>
+    <div class="sf-auth-mark"><img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="" width="64" height="64"></div>
+    <div class="card sf-card"><div class="card-body p-4">
+      <h1 class="h4 mb-3 text-center">{{ _('Create your account') }}</h1>
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label" for="name">{{ _('Name') }}</label>
+          <input class="form-control {{ invalid(errors, 'name') }}" id="name" name="name" value="{{ form.get('name', '') }}" required maxlength="120" autocomplete="name">
+          {{ field_error(errors, 'name') }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">{{ _('Email') }}</label>
+          <input class="form-control {{ invalid(errors, 'email') }}" type="email" id="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email">
+          {{ field_error(errors, 'email') }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">{{ _('Password') }}</label>
+          <input class="form-control {{ invalid(errors, 'password') }}" type="password" id="password" name="password" required minlength="8" autocomplete="new-password" aria-describedby="pwHelp">
+          <div id="pwHelp" class="form-text">{{ _('At least 8 characters.') }}</div>
+          {{ field_error(errors, 'password') }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="confirm_password">{{ _('Confirm password') }}</label>
+          <input class="form-control {{ invalid(errors, 'confirm_password') }}" type="password" id="confirm_password" name="confirm_password" required autocomplete="new-password">
+          {{ field_error(errors, 'confirm_password') }}
+        </div>
+        <button class="btn btn-success w-100" type="submit">{{ _('Sign up') }}</button>
+      </form>
+      <p class="small text-muted mt-3 mb-0">{{ _('Already registered?') }} <a href="{{ url_for('auth.login') }}">{{ _('Log in') }}</a></p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

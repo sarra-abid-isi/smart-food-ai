@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state_badge, days_text, item_thumb with context %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{{ url_for('inventory.inventory') }}">{{ _('My inventory') }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ item.name }}</li>
+</ol></nav>
+
+<div class="row g-4">
+  <div class="col-md-4 {{ 'd-none d-md-block' if not item.image_path }}">
+    {% if item.image_path %}
+      <img src="{{ url_for('main.item_image', item_id=item.id) }}" class="img-fluid rounded-3 sf-detail-img" alt="{{ _('Photo of %(name)s', name=item.name) }}">
+      <form method="post" action="{{ url_for('inventory.remove_image', item_id=item.id) }}" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-link text-danger p-0" type="submit"><i class="bi bi-trash"></i> {{ _('Delete photo') }}</button>
+      </form>
+    {% else %}
+      {{ item_thumb(item, 160) }}
+    {% endif %}
+  </div>
+  <div class="col-md-8">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <h1 class="h3 mb-0">{{ item.name }}</h1>
+      {{ state_badge(info) }}
+      {% if item.status != 'available' %}<span class="badge text-bg-dark">{{ L.item_status[item.status] }}</span>{% endif %}
+    </div>
+    {% if warning %}<div class="alert alert-warning small" role="alert"><i class="bi bi-exclamation-triangle"></i> {{ warning }}</div>{% endif %}
+
+    <div class="card sf-card mb-3"><div class="card-body py-2">
+    <dl class="row sf-dl">
+      <dt class="col-5 col-sm-4">{{ _('Category') }}</dt><dd class="col-7 col-sm-8">{{ L.category[item.category] }}</dd>
+      <dt class="col-5 col-sm-4">{{ _('Quantity') }}</dt><dd class="col-7 col-sm-8">{{ item.quantity|qty }} {{ L.unit[item.unit] }}</dd>
+      <dt class="col-5 col-sm-4">{{ _('Storage') }}</dt><dd class="col-7 col-sm-8">{{ L.storage[item.storage_location] }}</dd>
+      <dt class="col-5 col-sm-4">{{ _('Date type') }}</dt><dd class="col-7 col-sm-8">{{ L.date_type[item.date_type] }}</dd>
+      <dt class="col-5 col-sm-4">{{ _('Date') }}</dt>
+      <dd class="col-7 col-sm-8">{{ item.date_value.isoformat() if item.date_value else '—' }} <span class="text-muted">({{ days_text(info)|trim }})</span></dd>
+      <dt class="col-5 col-sm-4">{{ _('Purchased') }}</dt><dd class="col-7 col-sm-8">{{ item.purchase_date.isoformat() if item.purchase_date else '—' }}</dd>
+      {% if item.notes %}<dt class="col-5 col-sm-4">{{ _('Notes') }}</dt><dd class="col-7 col-sm-8">{{ item.notes }}</dd>{% endif %}
+      <dt class="col-5 col-sm-4">{{ _('Added') }}</dt><dd class="col-7 col-sm-8">{{ item.created_at|localtime }}</dd>
+    </dl>
+    </div></div>
+
+    <div class="sf-actions">
+      {% for s, icon, style in [('consumed', 'check2-circle', 'success'), ('discarded', 'trash3', 'outline-danger'), ('available', 'arrow-counterclockwise', 'outline-secondary')] if s != item.status %}
+      <form method="post" action="{{ url_for('inventory.change_status', item_id=item.id) }}" class="d-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="{{ s }}">
+        <button class="btn btn-{{ style }}" type="submit"><i class="bi bi-{{ icon }}"></i>
+          {% if s == 'consumed' %}{{ _('Mark consumed') }}{% elif s == 'discarded' %}{{ _('Mark discarded') }}{% else %}{{ _('Back in stock') }}{% endif %}
+        </button>
+      </form>
+      {% endfor %}
+      <a class="btn btn-outline-primary" href="{{ url_for('inventory.edit_item', item_id=item.id) }}"><i class="bi bi-pencil"></i> {{ _('Edit') }}</a>
+      <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-x-circle"></i> {{ _('Delete') }}</button>
+    </div>
+
+    {% if reminders %}
+    <h2 class="h6 mt-4">{{ _('Reminders for this item') }}</h2>
+    <ul class="list-group sf-list small">
+      {% for r in reminders %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>{{ ngettext('%(num)s day before', '%(num)s days before', r.offset_days) if r.offset_days else _('On the date') }} · {{ r.remind_at|localtime }}</span>
+        <span class="badge text-bg-light">{{ r.status }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h5" id="deleteTitle">{{ _('Delete %(name)s?', name=item.name) }}</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}"></button></div>
+    <div class="modal-body">{{ _('This removes the item, its photo and its reminders. To keep a history, mark it consumed or discarded instead.') }}</div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ _('Cancel') }}</button>
+      <form method="post" action="{{ url_for('inventory.remove_item', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit">{{ _('Delete') }}</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

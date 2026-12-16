@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Reminders') }}{% endblock %}
+{% macro reminder_text(r) -%}
+  {% if r.offset_days == 0 %}{{ _('%(name)s: the date is today.', name=r.item.name) }}
+  {% else %}{{ ngettext('%(name)s: %(num)s day left.', '%(name)s: %(num)s days left.', r.offset_days, name=r.item.name) }}{% endif %}
+  <span class="text-muted">({{ L.date_type[r.item.date_type] }}{% if r.item.date_value %} {{ r.item.date_value.isoformat() }}{% endif %})</span>
+{%- endmacro %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ _('Reminders') }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.settings') }}#reminders"><i class="bi bi-sliders"></i> {{ _('Reminder preferences') }}</a>
+</div>
+<p class="small text-muted">
+  {{ _('Current settings: %(offsets)s day(s) before the date, at %(hour)s:00 (%(tz)s).',
+       offsets=current_user.offsets|join(', '), hour=current_user.reminder_hour, tz=current_user.timezone) }}
+</p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="d-flex justify-content-between align-items-center">
+      <h2 class="h5">{{ _('New notifications') }}</h2>
+      {% if sent %}
+      <form method="post" action="{{ url_for('reminders.dismiss_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-link" type="submit">{{ _('Dismiss all') }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if sent %}
+    <ul class="list-group sf-list mb-4">
+      {% for r in sent %}
+      <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+        <div>
+          <a href="{{ url_for('inventory.item_detail', item_id=r.food_item_id) }}">{{ reminder_text(r) }}</a>
+          <div class="small text-muted">{{ _('Sent') }} {{ r.sent_at|localtime }}</div>
+        </div>
+        <form method="post" action="{{ url_for('reminders.dismiss', reminder_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-light" type="submit">{{ _('Dismiss') }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="sf-empty mb-4">{{ _('No new notifications.') }}</div>{% endif %}
+
+    <h2 class="h5">{{ _('Scheduled') }}</h2>
+    {% if pending %}
+    <ul class="list-group sf-list mb-4 small">
+      {% for r in pending %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>{{ r.item.name }} · {{ ngettext('%(num)s day before', '%(num)s days before', r.offset_days) if r.offset_days else _('On the date') }}</span>
+        <span class="text-muted">{{ r.remind_at|localtime }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="sf-empty mb-4">{{ _('Nothing scheduled. Add items with a date to get reminders.') }}</div>{% endif %}
+
+    {% if dismissed %}
+    <details><summary class="h6">{{ _('Dismissed') }} ({{ dismissed|length }})</summary>
+      <ul class="list-group sf-list small mt-2">
+        {% for r in dismissed %}<li class="list-group-item">{{ reminder_text(r) }}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    {% if allow_test %}
+    <div class="card sf-card border-info"><div class="card-body">
+      <h2 class="h6"><i class="bi bi-play-circle"></i> {{ _('Demo: run the reminder check') }}</h2>
+      <p class="small text-muted">
+        {{ _('The check also runs automatically every few minutes while the app is running. For a demo, run it now, or simulate a future day to see reminders without waiting.') }}
+      </p>
+      <form method="post" action="{{ url_for('reminders.test_run_page') }}" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-12">
+          <label class="form-label small" for="simulate_date">{{ _('Simulate date (optional)') }}</label>
+          <input class="form-control" type="date" id="simulate_date" name="simulate_date">
+        </div>
+        <div class="col-12 d-grid"><button class="btn btn-info" type="submit">{{ _('Run check now') }}</button></div>
+      </form>
+      <p class="small text-muted mt-2 mb-0">{{ _('Simulated runs really mark reminders as sent for your account. Disable this in production with ALLOW_REMINDER_TEST_RUN=false.') }}</p>
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

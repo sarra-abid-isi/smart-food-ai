@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ _('History') }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ _('History') }}</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card sf-stat sf-stat-upcoming"><div class="card-body">
+    <i class="bi bi-check2-circle"></i><div class="sf-stat-value">{{ consumed }}</div><div class="sf-stat-label">{{ _('Consumed') }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card sf-stat sf-stat-attention"><div class="card-body">
+    <i class="bi bi-trash3"></i><div class="sf-stat-value">{{ discarded }}</div><div class="sf-stat-label">{{ _('Discarded') }}</div></div></div></div>
+</div>
+
+<ul class="nav nav-pills sf-segmented" role="tablist">
+  <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-items" type="button" role="tab">{{ _('Finished items') }}</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-activity" type="button" role="tab">{{ _('Activity') }}</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-ai" type="button" role="tab">{{ _('Recognition & OCR') }}</button></li>
+</ul>
+<div class="tab-content card sf-card sf-tab-panel p-3 p-lg-4">
+  <div class="tab-pane fade show active" id="t-items" role="tabpanel">
+    {% if finished %}
+    <div class="table-responsive"><table class="table table-sm align-middle">
+      <thead><tr><th>{{ _('Item') }}</th><th>{{ _('Status') }}</th><th>{{ _('Date on label') }}</th><th>{{ _('When') }}</th></tr></thead>
+      <tbody>
+        {% for it in finished %}
+        <tr>
+          <td><a href="{{ url_for('inventory.item_detail', item_id=it.id) }}">{{ it.name }}</a></td>
+          <td>{{ L.item_status[it.status] }}</td>
+          <td>{{ it.date_value.isoformat() if it.date_value else '—' }}</td>
+          <td class="small text-muted">{{ it.status_changed_at|localtime }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<div class="sf-empty">{{ _('Items you mark as consumed or discarded appear here.') }}</div>{% endif %}
+  </div>
+
+  <div class="tab-pane fade" id="t-activity" role="tabpanel">
+    <ul class="list-group list-group-flush small">
+      {% for a in activity %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span><strong>{{ L.action.get(a.action, a.action) }}</strong> · {{ a.item_name or '—' }}{% if a.note %} · <em>{{ a.note }}</em>{% endif %}</span>
+        <span class="text-muted">{{ a.created_at|localtime }}</span>
+      </li>
+      {% else %}<li class="list-group-item text-muted">{{ _('No activity yet.') }}</li>{% endfor %}
+    </ul>
+  </div>
+
+  <div class="tab-pane fade" id="t-ai" role="tabpanel">
+    <h2 class="h6">{{ _('Food recognition') }}</h2>
+    <div class="table-responsive"><table class="table table-sm small">
+      <thead><tr><th>{{ _('When') }}</th><th>{{ _('Top suggestion') }}</th><th>{{ _('Score') }}</th><th>{{ _('Uncertain') }}</th><th>{{ _('Model') }}</th><th>{{ _('Saved as') }}</th></tr></thead>
+      <tbody>
+        {% for r in recognitions %}
+        <tr><td>{{ r.created_at|localtime }}</td><td>{{ r.predicted_label }}</td><td>{{ '%.2f'|format(r.score) if r.score is not none }}</td>
+            <td>{{ _('yes') if r.uncertain else _('no') }}</td><td>{{ r.model_version }}</td><td>{{ r.food_item_id or '—' }}</td></tr>
+        {% else %}<tr><td colspan="6" class="text-muted">{{ _('None yet.') }}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <h2 class="h6 mt-3">{{ _('Label reading (OCR)') }}</h2>
+    <div class="table-responsive"><table class="table table-sm small">
+      <thead><tr><th>{{ _('When') }}</th><th>{{ _('Engine') }}</th><th>{{ _('Raw text') }}</th><th>{{ _('Parser result') }}</th><th>{{ _('Confirmed by you') }}</th></tr></thead>
+      <tbody>
+        {% for o in ocr_logs %}
+        <tr><td>{{ o.created_at|localtime }}</td><td>{{ o.engine }}</td><td><code class="sf-raw">{{ (o.raw_text or '')|truncate(80) }}</code></td>
+            <td>{{ o.parser_status }}</td><td>{{ _('yes') if o.confirmed_by_user else _('no') }}</td></tr>
+        {% else %}<tr><td colspan="5" class="text-muted">{{ _('None yet.') }}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}

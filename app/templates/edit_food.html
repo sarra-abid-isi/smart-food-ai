@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Edit') }} {{ item.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{{ url_for('inventory.inventory') }}">{{ _('My inventory') }}</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('inventory.item_detail', item_id=item.id) }}">{{ item.name }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ _('Edit') }}</li>
+</ol></nav>
+<div class="card sf-card"><div class="card-body">
+  <h1 class="h4 mb-3">{{ _('Edit %(name)s', name=item.name) }}</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% set v = form if form else {
+        'name': item.name, 'category': item.category, 'quantity': item.quantity, 'unit': item.unit,
+        'storage_location': item.storage_location,
+        'purchase_date': item.purchase_date.isoformat() if item.purchase_date else '',
+        'date_value': item.date_value.isoformat() if item.date_value else '',
+        'date_type': item.date_type, 'notes': item.notes or ''} %}
+    {% include "_item_fields.html" %}
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-success" type="submit">{{ _('Save changes') }}</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('inventory.item_detail', item_id=item.id) }}">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

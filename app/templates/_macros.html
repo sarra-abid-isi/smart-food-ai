@@ -1,0 +1,43 @@
+{% macro field_error(errors, name) -%}
+  {% if errors and errors.get(name) %}<div class="invalid-feedback d-block">{{ errors[name] }}</div>{% endif %}
+{%- endmacro %}
+
+{% macro invalid(errors, name) -%}{{ 'is-invalid' if errors and errors.get(name) }}{%- endmacro %}
+
+{% macro state_badge(info) -%}
+  <span class="sf-pill sf-pill-{{ info.state }} sf-badge">{{ L.state[info.state] }}</span>
+{%- endmacro %}
+
+{% macro days_text(info) -%}
+  {% if info.days_remaining is none %}—
+  {% elif info.days_remaining < 0 %}{{ ngettext('%(num)s day ago', '%(num)s days ago', -info.days_remaining) }}
+  {% elif info.days_remaining == 0 %}{{ _('today') }}
+  {% else %}{{ ngettext('in %(num)s day', 'in %(num)s days', info.days_remaining) }}
+  {% endif %}
+{%- endmacro %}
+
+{% macro item_thumb(item, size=48) -%}
+  {% if item.image_path %}
+    <img src="{{ url_for('main.item_image', item_id=item.id) }}" alt="" class="sf-thumb" width="{{ size }}" height="{{ size }}" loading="lazy">
+  {% else %}
+    <span class="sf-thumb sf-thumb-empty" style="width:{{ size }}px;height:{{ size }}px" aria-hidden="true"><i class="bi bi-basket"></i></span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro item_row(item, info) -%}
+  <a href="{{ url_for('inventory.item_detail', item_id=item.id) }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 sf-item sf-state-{{ info.state }}">
+    {{ item_thumb(item) }}
+    <div class="flex-grow-1 min-w-0">
+      <div class="fw-semibold text-truncate sf-item-name">{{ item.name }}</div>
+      <div class="small text-muted">
+        {{ item.quantity|qty }} {{ L.unit[item.unit] }} · {{ L.storage[item.storage_location] }}
+        {% if item.date_value %} · {{ L.date_type[item.date_type] }}: {{ item.date_value.isoformat() }}{% endif %}
+      </div>
+    </div>
+    <div class="text-end">
+      {{ state_badge(info) }}
+      {% if info.state not in ['due_today', 'no_date'] %}<div class="small text-muted mt-1">{{ days_text(info) }}</div>{% endif %}
+    </div>
+    <i class="bi bi-chevron-right sf-chev d-none d-md-inline" aria-hidden="true"></i>
+  </a>
+{%- endmacro %}

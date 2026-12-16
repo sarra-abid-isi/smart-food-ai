@@ -1,0 +1,11 @@
+# Optional: AI features in the Flask app (install after requirements.txt)
+# Food recognition (CPU is enough for inference). On a machine without a GPU you can
+# install the smaller CPU build:  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+torchvision>=0.17
+numpy
+
+# OCR for the date reader. EasyOCR downloads its recognition models (~100 MB) on first use.
+easyocr>=1.7
+# Alternative OCR engine (also needs the Tesseract program installed on the computer):
+# pytesseract>=0.3.10

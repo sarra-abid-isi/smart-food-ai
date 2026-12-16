@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets and local data
+.env
+instance/
+*.db
+
+# Model artifacts (large; share them through Drive / a release instead)
+ml/**/*.pth
+ml/**/*.zip
+!ml/artifacts/README.md
+
+# Notebook outputs / datasets
+ml/notebooks/.ipynb_checkpoints/
+fruits-360*/
+real_world_test/
+# Personal training photos (may contain location metadata)
+ml/photos/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

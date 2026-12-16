@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ status }}{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <p class="display-4 fw-bold text-muted">{{ status }}</p>
+  <p class="lead">{{ message }}</p>
+  <a class="btn btn-success" href="{{ url_for('main.index') }}">{{ _('Back to the start') }}</a>
+</div>
+{% endblock %}

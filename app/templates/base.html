@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="{{ current_locale }}" dir="{{ text_direction }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}SmartFood AI{% endblock %} · SmartFood AI</title>
+
+  {# iPhone: "Add to Home Screen" opens the app full screen, with its own icon #}
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SmartFood">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/favicon-32.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+
+  {# Bootstrap is served locally: the app works on a Wi-Fi without internet #}
+  {% if text_direction == 'rtl' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.rtl.min.css') }}">
+  {% else %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{{ 'sf-authed' if current_user.is_authenticated }}">
+{% set ep = request.endpoint or '' %}
+{% set inv_eps = ['inventory.inventory', 'inventory.item_detail', 'inventory.edit_item'] %}
+
+{% if current_user.is_authenticated %}
+{# Desktop / tablet landscape: side navigation #}
+<aside class="sf-sidebar d-none d-lg-flex">
+  <a class="sf-brand" href="{{ url_for('main.index') }}">
+    <img src="{{ url_for('static', filename='icons/favicon-32.png') }}" alt="" width="32" height="32">
+    <span>SmartFood <span class="sf-accent">AI</span></span>
+  </a>
+  <a class="btn btn-success sf-side-add" href="{{ url_for('inventory.add_item') }}" {{ 'aria-current=page' if ep == 'inventory.add_item' }}>
+    <i class="bi bi-camera-fill"></i> {{ _('Add food') }}
+  </a>
+  <nav class="sf-side-nav" aria-label="{{ _('Main') }}">
+    <a class="sf-side-link {{ 'active' if ep == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}" {{ 'aria-current=page' if ep == 'main.dashboard' }}>
+      <i class="bi bi-house{{ '-fill' if ep == 'main.dashboard' }}"></i><span>{{ _('Dashboard') }}</span></a>
+    <a class="sf-side-link {{ 'active' if ep in inv_eps }}" href="{{ url_for('inventory.inventory') }}" {{ 'aria-current=page' if ep in inv_eps }}>
+      <i class="bi bi-basket{{ '-fill' if ep in inv_eps }}"></i><span>{{ _('My inventory') }}</span></a>
+    <a class="sf-side-link {{ 'active' if ep == 'reminders.reminders' }}" href="{{ url_for('reminders.reminders') }}" {{ 'aria-current=page' if ep == 'reminders.reminders' }}>
+      <i class="bi bi-bell{{ '-fill' if ep == 'reminders.reminders' }}"></i><span>{{ _('Reminders') }}</span>
+      {% if unread_count %}<span class="sf-side-badge" aria-label="{{ _('new notifications') }}">{{ unread_count }}</span>{% endif %}</a>
+    <a class="sf-side-link {{ 'active' if ep == 'recipes.recipes' }}" href="{{ url_for('recipes.recipes') }}" {{ 'aria-current=page' if ep == 'recipes.recipes' }}>
+      <i class="bi bi-egg-fried"></i><span>{{ _('Recipes') }}</span></a>
+    <a class="sf-side-link {{ 'active' if ep == 'main.history' }}" href="{{ url_for('main.history') }}" {{ 'aria-current=page' if ep == 'main.history' }}>
+      <i class="bi bi-clock-history"></i><span>{{ _('History') }}</span></a>
+  </nav>
+  <div class="sf-side-bottom">
+    <a class="sf-side-link {{ 'active' if ep == 'main.phone' }}" href="{{ url_for('main.phone') }}"><i class="bi bi-phone"></i><span>{{ _('Open on phone') }}</span></a>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="sf-side-link" type="submit"><i class="bi bi-box-arrow-right"></i><span>{{ _('Log out') }}</span></button>
+    </form>
+    <a class="sf-side-user {{ 'active' if ep == 'main.settings' }}" href="{{ url_for('main.settings') }}">
+      <span class="sf-avatar" aria-hidden="true">{{ current_user.name[:1]|upper }}</span>
+      <span class="min-w-0"><strong class="text-truncate">{{ current_user.name }}</strong><small>{{ _('Settings') }}</small></span>
+    </a>
+  </div>
+</aside>
+{% endif %}
+
+<div class="sf-shell">
+  <header class="sf-topbar {{ 'd-lg-none' if current_user.is_authenticated }}">
+    <div class="sf-topbar-inner">
+      <a class="sf-brand" href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='icons/favicon-32.png') }}" alt="" width="30" height="30" class="sf-brand-icon">
+        <span>SmartFood <span class="sf-accent">AI</span></span>
+      </a>
+      {% if current_user.is_authenticated %}
+      {# Phone: two icons on the right; the main sections are in the bottom tab bar #}
+      <div class="d-flex align-items-center gap-1">
+        <a class="sf-icon-btn {{ 'active' if ep == 'main.history' }}" href="{{ url_for('main.history') }}" aria-label="{{ _('History') }}"><i class="bi bi-clock-history"></i></a>
+        <a class="sf-icon-btn {{ 'active' if ep in ['main.settings', 'main.phone'] }}" href="{{ url_for('main.settings') }}" aria-label="{{ _('Settings') }}"><i class="bi bi-person-circle"></i></a>
+      </div>
+      {% else %}
+      <div class="d-flex gap-2 align-items-center">
+        <form method="post" action="{{ url_for('main.set_language') }}" class="d-none d-sm-flex">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="lang" class="form-select form-select-sm" aria-label="{{ _('Language') }}" onchange="this.form.submit()">
+            <option value="en" {{ 'selected' if current_locale == 'en' }}>English</option>
+            <option value="fr" {{ 'selected' if current_locale == 'fr' }}>Français</option>
+            <option value="ar" {{ 'selected' if current_locale == 'ar' }}>العربية</option>
+          </select>
+        </form>
+        <a class="btn btn-sm btn-outline-success" href="{{ url_for('auth.login') }}">{{ _('Log in') }}</a>
+        <a class="btn btn-sm btn-success d-none d-sm-inline-block" href="{{ url_for('auth.register') }}">{{ _('Sign up') }}</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="sf-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'info' if category == 'message' else category }} alert-dismissible fade show sf-flash-msg" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="sf-footer">
+    {{ _('SmartFood AI is an educational inventory assistant, not a food-safety authority. Always follow the product label and official food-safety guidance.') }}
+  </footer>
+</div>
+
+{% if current_user.is_authenticated %}
+{# Bottom tab bar (phones), like a native iPhone app #}
+<nav class="sf-tabbar d-lg-none" aria-label="{{ _('Main') }}">
+  <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}" {{ 'aria-current=page' if ep == 'main.dashboard' }}>
+    <i class="bi bi-house{{ '-fill' if ep == 'main.dashboard' }}"></i><span>{{ _('Home') }}</span>
+  </a>
+  <a href="{{ url_for('inventory.inventory') }}" class="{{ 'active' if ep in inv_eps }}" {{ 'aria-current=page' if ep in inv_eps }}>
+    <i class="bi bi-basket{{ '-fill' if ep in inv_eps }}"></i><span>{{ _('Stock') }}</span>
+  </a>
+  <a href="{{ url_for('inventory.add_item') }}" class="sf-tab-add {{ 'active' if ep == 'inventory.add_item' }}" aria-label="{{ _('Add food') }}">
+    <span class="sf-tab-add-circle"><i class="bi bi-camera-fill"></i></span><span>{{ _('Add') }}</span>
+  </a>
+  <a href="{{ url_for('reminders.reminders') }}" class="{{ 'active' if ep == 'reminders.reminders' }}" {{ 'aria-current=page' if ep == 'reminders.reminders' }}>
+    <span class="position-relative d-inline-block">
+      <i class="bi bi-bell{{ '-fill' if ep == 'reminders.reminders' }}"></i>
+      {% if unread_count %}<span class="sf-tab-badge" aria-label="{{ _('new notifications') }}">{{ unread_count }}</span>{% endif %}
+    </span><span>{{ _('Alerts') }}</span>
+  </a>
+  <a href="{{ url_for('recipes.recipes') }}" class="{{ 'active' if ep == 'recipes.recipes' }}" {{ 'aria-current=page' if ep == 'recipes.recipes' }}>
+    <i class="bi bi-egg-fried"></i><span>{{ _('Recipes') }}</span>
+  </a>
+</nav>
+{% endif %}
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Recipe ideas') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ _('Recipe ideas') }}</h1>
+<p class="text-muted">{{ _('Ranked by how many ingredients you already have, with a bonus for items that are due soon.') }}</p>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <form method="get" class="card sf-card"><div class="card-body">
+      <h2 class="h6">{{ _('Use these ingredients') }}</h2>
+      {% if available %}
+      <div class="sf-check-list">
+        {% for it in available %}
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="ingredients" value="{{ it.id }}" id="ing{{ it.id }}" {{ 'checked' if it.id in selected_ids }}>
+          <label class="form-check-label" for="ing{{ it.id }}">{{ it.name }}</label>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<p class="small text-muted">{{ _('Your inventory is empty.') }}</p>{% endif %}
+      <label class="form-label small mt-3" for="exclude">{{ _('Exclude (comma-separated)') }}</label>
+      <input class="form-control form-control-sm" id="exclude" name="exclude" value="{{ exclude }}" placeholder="{{ _('e.g. milk, egg') }}">
+      <button class="btn btn-success btn-sm mt-3 w-100" type="submit">{{ _('Update suggestions') }}</button>
+    </div></form>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="alert alert-light border small" role="note">
+      <i class="bi bi-info-circle"></i>
+      {{ _('Check the freshness of each ingredient and follow safe food handling. These recipes make no nutrition or allergy claims.') }}
+    </div>
+    {% for r in results %}
+    <article class="card sf-card sf-recipe mb-3"><div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <h2 class="h5 mb-1">{{ r.title }}</h2>
+        <span class="badge text-bg-success">{{ (r.coverage * 100)|round|int }}% {{ _('of ingredients') }}</span>
+      </div>
+      <p class="small text-muted mb-2">
+        <i class="bi bi-clock"></i> {{ r.preparation_minutes }} min
+        {% for t in r.tags %} · {{ t }}{% endfor %}
+        {% if r.urgent_items_used %} · <span class="text-warning-emphasis fw-semibold">{{ ngettext('uses %(num)s item due soon', 'uses %(num)s items due soon', r.urgent_items_used) }}</span>{% endif %}
+      </p>
+      <ul class="list-inline mb-2">
+        {% for ing in r.ingredients %}
+        <li class="list-inline-item mb-1">
+          {% set passed = ing.available and ing.item_state == 'expired' %}
+          <span class="badge {{ 'text-bg-danger' if passed else ('text-bg-success' if ing.available else ('text-bg-light border' if ing.optional else 'text-bg-secondary')) }}">
+            <i class="bi bi-{{ 'exclamation-triangle' if passed else ('check' if ing.available else 'x') }}"></i> {{ ing.name }}{% if ing.quantity %} ({{ ing.quantity }}){% endif %}{% if ing.optional %} · {{ _('optional') }}{% endif %}{% if passed %} · {{ _('date passed: check the label') }}{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if r.missing %}<p class="small mb-2"><strong>{{ _('Missing:') }}</strong> {{ r.missing|join(', ') }}</p>{% endif %}
+      <p class="mb-0">{{ r.instructions }}</p>
+    </div></article>
+    {% else %}
+    <div class="sf-empty">{{ _('No recipe matches the selected ingredients yet. Run "flask seed-demo" to load the curated recipes, or select more items.') }}</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

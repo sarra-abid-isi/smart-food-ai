@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row with context %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
+{% block content %}
+<section class="sf-welcome mb-4">
+  <div class="min-w-0">
+    <p class="sf-welcome-date mb-1"><i class="bi bi-calendar3"></i> {{ _('Today is %(date)s', date=today.isoformat()) }}</p>
+    <h1 class="h3 mb-0">{{ _('Hello, %(name)s', name=current_user.name) }}</h1>
+  </div>
+  <a class="sf-btn-light d-none d-lg-inline-flex" href="{{ url_for('inventory.add_item') }}"><i class="bi bi-camera-fill"></i> {{ _('Add food') }}</a>
+</section>
+
+<div class="row g-3 mb-4">
+  {% for key, label, icon, link in [
+      ('total', _('Items in stock'), 'basket', url_for('inventory.inventory')),
+      ('attention', _('Need attention'), 'exclamation-triangle', url_for('inventory.inventory', state='attention')),
+      ('upcoming', _('Upcoming'), 'calendar-check', url_for('inventory.inventory', state='upcoming')),
+      ('no_date', _('Without a date'), 'question-circle', url_for('inventory.inventory', state='no_date'))] %}
+  {% set value = total if key == 'total' else (counts.expired + counts.due_today + counts.due_soon if key == 'attention' else counts[key]) %}
+  <div class="col-6 col-lg-3">
+    <a href="{{ link }}" class="card sf-stat sf-stat-{{ key }} text-decoration-none h-100">
+      <div class="card-body">
+        <i class="bi bi-{{ icon }}" aria-hidden="true"></i>
+        <div class="sf-stat-value">{{ value }}</div>
+        <div class="sf-stat-label">{{ label }}</div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+{% if notifications %}
+<div class="card sf-card sf-notif mb-4 overflow-hidden">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold"><i class="bi bi-bell-fill text-warning"></i> {{ _('Notifications') }}<span class="sf-count">{{ notifications|length }}</span></span>
+    <a class="small fw-semibold text-decoration-none" href="{{ url_for('reminders.reminders') }}">{{ _('See all') }}</a>
+  </div>
+  <ul class="list-group list-group-flush">
+    {% for r in notifications %}
+    <li class="list-group-item d-flex align-items-center gap-3">
+      <span class="sf-notif-ico" aria-hidden="true"><i class="bi bi-alarm"></i></span>
+      <a class="sf-notif-link flex-grow-1 min-w-0" href="{{ url_for('inventory.item_detail', item_id=r.food_item_id) }}">
+        {% if r.offset_days == 0 %}{{ _('%(name)s: the date is today.', name=r.item.name) }}
+        {% else %}{{ ngettext('%(name)s: %(num)s day left.', '%(name)s: %(num)s days left.', r.offset_days, name=r.item.name) }}{% endif %}
+      </a>
+      <form method="post" action="{{ url_for('reminders.dismiss', reminder_id=r.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-light" type="submit">{{ _('Dismiss') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sf-section-head">
+      <h2 class="h5">{{ _('Use first') }}{% if attention %}<span class="sf-count">{{ attention|length }}</span>{% endif %}</h2>
+    </div>
+    {% if attention %}
+      <div class="list-group sf-list">
+        {% for item in attention %}{{ item_row(item, states[item.id]) }}{% endfor %}
+      </div>
+      <a class="btn btn-sm btn-outline-success mt-3" href="{{ url_for('recipes.recipes') }}"><i class="bi bi-egg-fried"></i> {{ _('Recipe ideas for these items') }}</a>
+    {% else %}
+      <div class="sf-empty"><i class="bi bi-emoji-smile d-block fs-3 mb-1" aria-hidden="true"></i>{{ _('Nothing needs attention right now.') }}</div>
+    {% endif %}
+
+    <div class="sf-section-head mt-4">
+      <h2 class="h5">{{ _('Coming up') }}{% if upcoming %}<span class="sf-count">{{ upcoming|length }}</span>{% endif %}</h2>
+    </div>
+    {% if upcoming %}
+      <div class="list-group sf-list">
+        {% for item in upcoming %}{{ item_row(item, states[item.id]) }}{% endfor %}
+      </div>
+    {% else %}
+      <div class="sf-empty">{{ _('No upcoming dates.') }}</div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sf-section-head"><h2 class="h5">{{ _('Recent activity') }}</h2></div>
+    {% if activity %}
+    <ul class="list-group sf-list sf-activity">
+      {% for a in activity %}
+      <li class="list-group-item small">
+        <span class="sf-dot" aria-hidden="true"></span>
+        <span class="min-w-0"><strong>{{ L.action.get(a.action, a.action) }}</strong> · {{ a.item_name or '—' }}</span>
+        <span class="sf-time">{{ a.created_at|localtime('%d/%m %H:%M') }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <div class="sf-empty">{{ _('No activity yet. Start by adding a food item.') }}</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Open on phone') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ _('Open SmartFood on your phone') }}</h1>
+<p class="text-muted">{{ _('Your phone and this computer must be on the same Wi-Fi network.') }}</p>
+
+{% if not lan_mode %}
+<div class="alert alert-warning" role="alert">
+  <strong>{{ _('The app is only open on this computer right now.') }}</strong><br>
+  {{ _('Stop it (Ctrl+C) and start it again with:') }}
+  <code class="d-block mt-1">python run.py --lan</code>
+</div>
+{% endif %}
+
+<div class="row g-4 align-items-start">
+  <div class="col-md-5">
+    <div class="card sf-card text-center"><div class="card-body p-4">
+      {% if qr %}
+        <div class="sf-qr mx-auto" role="img" aria-label="{{ _('QR code for %(url)s', url=url) }}">{{ qr|safe }}</div>
+      {% endif %}
+      {% if url %}
+        <p class="mt-3 mb-1 small text-muted">{{ _('Or type this address in Safari:') }}</p>
+        <p class="fs-5 fw-semibold sf-url mb-0">{{ url }}</p>
+      {% else %}
+        <p class="mb-0">{{ _('No network address found. Is this computer connected to Wi-Fi?') }}</p>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-md-7">
+    <ol class="sf-steps">
+      <li><strong>{{ _('Scan the QR code') }}</strong> {{ _('with the iPhone Camera app, then tap the yellow link.') }}</li>
+      <li><strong>{{ _('Log in') }}</strong> {{ _('with the same account.') }}</li>
+      <li><strong>{{ _('Install it like an app:') }}</strong>
+        {{ _('in Safari tap') }} <i class="bi bi-box-arrow-up"></i> <em>{{ _('Share') }}</em> →
+        <em>{{ _('Add to Home Screen') }}</em>. {{ _('It then opens full screen with its own icon.') }}</li>
+    </ol>
+    <details class="mt-3">
+      <summary class="fw-semibold">{{ _('It does not open on the phone?') }}</summary>
+      <ul class="small mt-2">
+        <li>{{ _('Windows: when the firewall asks, allow Python on private networks. Your Wi-Fi must be set as a "Private" network.') }}</li>
+        <li>{{ _('School or café Wi-Fi often blocks devices from seeing each other. Use the iPhone Personal Hotspot instead and connect the computer to it, then reload this page to get the new address.') }}</li>
+        <li>{{ _('Use http:// (not https://) and keep the port :%(port)s.', port=port) }}</li>
+      </ul>
+    </details>
+  </div>
+</div>
+{% endblock %}

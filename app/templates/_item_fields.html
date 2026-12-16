@@ -1,0 +1,58 @@
+{# Shared item fields. Expects: v (dict of current values), errors (dict). #}
+{% from "_macros.html" import field_error, invalid with context %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label" for="name">{{ _('Product name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+    <input class="form-control {{ invalid(errors, 'name') }}" id="name" name="name" value="{{ v.get('name', '') }}" required maxlength="120">
+    {{ field_error(errors, 'name') }}
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="category">{{ _('Category') }}</label>
+    <select class="form-select {{ invalid(errors, 'category') }}" id="category" name="category">
+      {% for c in CATEGORIES %}<option value="{{ c }}" {{ 'selected' if v.get('category', 'other') == c }}>{{ L.category[c] }}</option>{% endfor %}
+    </select>
+    {{ field_error(errors, 'category') }}
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="quantity">{{ _('Quantity') }}</label>
+    <input class="form-control {{ invalid(errors, 'quantity') }}" type="number" step="any" min="0.01" inputmode="decimal" id="quantity" name="quantity" value="{{ v.get('quantity', 1)|qty }}">
+    {{ field_error(errors, 'quantity') }}
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="unit">{{ _('Unit') }}</label>
+    <select class="form-select" id="unit" name="unit">
+      {% for u in UNITS %}<option value="{{ u }}" {{ 'selected' if v.get('unit', 'pcs') == u }}>{{ L.unit[u] }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="storage_location">{{ _('Storage') }}</label>
+    <select class="form-select" id="storage_location" name="storage_location">
+      {% for l in STORAGE_LOCATIONS %}<option value="{{ l }}" {{ 'selected' if v.get('storage_location', 'fridge') == l }}>{{ L.storage[l] }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="purchase_date">{{ _('Purchase date') }}</label>
+    <input class="form-control {{ invalid(errors, 'purchase_date') }}" type="date" id="purchase_date" name="purchase_date" value="{{ v.get('purchase_date', '') }}">
+    {{ field_error(errors, 'purchase_date') }}
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label" for="date_type">{{ _('Type of printed date') }}</label>
+    <select class="form-select {{ invalid(errors, 'date_type') }}" id="date_type" name="date_type" aria-describedby="dateTypeHelp">
+      {% for d in DATE_TYPES %}<option value="{{ d }}" {{ 'selected' if v.get('date_type', 'none') == d }}>{{ L.date_type[d] }}</option>{% endfor %}
+    </select>
+    <div id="dateTypeHelp" class="form-text">
+      {{ _('"Use by" is about safety. "Best before" is about quality. Copy what the label says.') }}
+    </div>
+    {{ field_error(errors, 'date_type') }}
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="date_value">{{ _('Date on the label') }}</label>
+    <input class="form-control {{ invalid(errors, 'date_value') }}" type="date" id="date_value" name="date_value" value="{{ v.get('date_value', '') }}">
+    {{ field_error(errors, 'date_value') }}
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="notes">{{ _('Notes') }}</label>
+    <input class="form-control" id="notes" name="notes" maxlength="500" value="{{ v.get('notes', '') or '' }}" placeholder="{{ _('Optional, e.g. opened on Monday') }}">
+  </div>
+</div>

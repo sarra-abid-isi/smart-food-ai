@@ -1,0 +1,579 @@
+{
+  "model_version": "efficientnet_b0-20261128-2f1ae6b5",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "cpu_count": 2,
+    "colab": true,
+    "run_started_utc": "2026-11-28T20:42:58+00:00"
+  },
+  "dataset": {
+    "name": "Fruits-360 (100x100)",
+    "source": "https://github.com/fruits-360/fruits-360-100x100.git",
+    "commit": "bed1c24ee70de1569272de3882fbde88211c08b5",
+    "commit_date": "2026-10-27T10:23:18+02:00",
+    "downloaded_utc": "2026-11-28T20:44:09+00:00"
+  },
+  "class_mapping": {
+    "apple": [
+      "Apple 10",
+      "Apple 11",
+      "Apple 12",
+      "Apple 13",
+      "Apple 14",
+      "Apple 17",
+      "Apple 18",
+      "Apple 19",
+      "Apple 20",
+      "Apple 21",
+      "Apple 22",
+      "Apple 23",
+      "Apple 5",
+      "Apple 6",
+      "Apple 7",
+      "Apple 8",
+      "Apple 9",
+      "Apple Braeburn 1",
+      "Apple Crimson Snow 1",
+      "Apple Golden 1",
+      "Apple Golden 2",
+      "Apple Golden 3",
+      "Apple Granny Smith 1",
+      "Apple Pink Lady 1",
+      "Apple Red 1",
+      "Apple Red 2",
+      "Apple Red 3",
+      "Apple Red Delicious 1",
+      "Apple Red Yellow 1",
+      "Apple Red Yellow 2"
+    ],
+    "banana": [
+      "Banana 1",
+      "Banana 2",
+      "Banana 3",
+      "Banana 4",
+      "Banana Lady Finger 1",
+      "Banana Red 1"
+    ],
+    "orange": [
+      "Orange 1",
+      "Orange 2",
+      "Orange 3",
+      "Orange 5",
+      "Orange peeled 1",
+      "orange 4"
+    ],
+    "lemon": [
+      "Lemon 1",
+      "Lemon Meyer 1"
+    ],
+    "pear": [
+      "Pear 1",
+      "Pear 10",
+      "Pear 11",
+      "Pear 12",
+      "Pear 13",
+      "Pear 14",
+      "Pear 2",
+      "Pear 3",
+      "Pear 5",
+      "Pear 6",
+      "Pear 7",
+      "Pear 8",
+      "Pear 9",
+      "Pear Abate 1",
+      "Pear Forelle 1",
+      "Pear Kaiser 1",
+      "Pear Monster 1",
+      "Pear Red 1",
+      "Pear Stone 1",
+      "Pear Williams 1"
+    ],
+    "kiwi": [
+      "Kiwi 1",
+      "Kiwi 2",
+      "Kiwi 3"
+    ],
+    "strawberry": [
+      "Strawberry 1",
+      "Strawberry 2",
+      "Strawberry 3",
+      "Strawberry Wedge 1"
+    ],
+    "tomato": [
+      "Tomato 1",
+      "Tomato 10",
+      "Tomato 11",
+      "Tomato 2",
+      "Tomato 3",
+      "Tomato 4",
+      "Tomato 5",
+      "Tomato 7",
+      "Tomato 8",
+      "Tomato 9",
+      "Tomato Cherry Maroon 1",
+      "Tomato Cherry Orange 1",
+      "Tomato Cherry Red 1",
+      "Tomato Cherry Red 2",
+      "Tomato Cherry Yellow 1",
+      "Tomato Heart 1",
+      "Tomato Maroon 1",
+      "Tomato Maroon 2",
+      "Tomato Yellow 1"
+    ],
+    "potato": [
+      "Potato Red 1",
+      "Potato Red 2",
+      "Potato White 1"
+    ],
+    "onion": [
+      "Onion 2",
+      "Onion Red 1",
+      "Onion Red 2",
+      "Onion Red 3",
+      "Onion White 1",
+      "Onion White 2"
+    ],
+    "cucumber": [
+      "Cucumber 1",
+      "Cucumber 10",
+      "Cucumber 11",
+      "Cucumber 12",
+      "Cucumber 13",
+      "Cucumber 3",
+      "Cucumber 4",
+      "Cucumber 5",
+      "Cucumber 6",
+      "Cucumber 7",
+      "Cucumber 8",
+      "Cucumber 9"
+    ],
+    "carrot": [
+      "Carrot 1"
+    ],
+    "pepper": [
+      "Pepper 1",
+      "Pepper 2",
+      "Pepper Green 1",
+      "Pepper Orange 1",
+      "Pepper Orange 2",
+      "Pepper Red 1",
+      "Pepper Red 2",
+      "Pepper Red 3",
+      "Pepper Red 4",
+      "Pepper Red 5",
+      "Pepper Yellow 1"
+    ],
+    "eggplant": [
+      "Eggplant 1",
+      "Eggplant long 1"
+    ],
+    "cauliflower": [
+      "Cauliflower 1"
+    ],
+    "corn": [
+      "Corn 1",
+      "Corn Husk 1"
+    ]
+  },
+  "split_method": "official Test folder = test; last 15% of frames per Training folder = val; exact copies and (if <30% of the split) same-16x16-phash images removed from val/test",
+  "duplicates_removed": {
+    "val": {
+      "removed": 2,
+      "rule": "exact + near-identical",
+      "near_identical_rate": 0.0004
+    },
+    "test": {
+      "removed": 41,
+      "rule": "exact + near-identical",
+      "near_identical_rate": 0.0054
+    }
+  },
+  "split_counts": {
+    "train": {
+      "apple": 1504,
+      "banana": 1504,
+      "orange": 1506,
+      "lemon": 841,
+      "pear": 1504,
+      "kiwi": 1380,
+      "strawberry": 1500,
+      "tomato": 1506,
+      "potato": 1155,
+      "onion": 1506,
+      "cucumber": 1506,
+      "carrot": 133,
+      "pepper": 1509,
+      "eggplant": 607,
+      "cauliflower": 603,
+      "corn": 781,
+      "TOTAL": 19045
+    },
+    "val": {
+      "apple": 600,
+      "banana": 323,
+      "orange": 601,
+      "lemon": 149,
+      "pear": 601,
+      "kiwi": 244,
+      "strawberry": 329,
+      "tomato": 601,
+      "potato": 205,
+      "onion": 471,
+      "cucumber": 601,
+      "carrot": 24,
+      "pepper": 601,
+      "eggplant": 108,
+      "cauliflower": 107,
+      "corn": 139,
+      "TOTAL": 5704
+    },
+    "test": {
+      "apple": 600,
+      "banana": 595,
+      "orange": 601,
+      "lemon": 332,
+      "pear": 600,
+      "kiwi": 537,
+      "strawberry": 600,
+      "tomato": 601,
+      "potato": 452,
+      "onion": 599,
+      "cucumber": 596,
+      "carrot": 50,
+      "pepper": 601,
+      "eggplant": 228,
+      "cauliflower": 236,
+      "corn": 305,
+      "TOTAL": 7533
+    }
+  },
+  "quick_test": false,
+  "seed": 42,
+  "training_settings": {
+    "batch": 64,
+    "train_image_size": 100,
+    "input_size": 224,
+    "augmentation": {
+      "zoom": [
+        0.8,
+        3.0
+      ],
+      "aspect": [
+        0.75,
+        1.333333
+      ],
+      "hflip": 0.5,
+      "rotation_deg": 30,
+      "perspective_p": 0.3,
+      "perspective": 0.15,
+      "background_p": 0.8,
+      "plate_p": 0.4,
+      "photo_background_p": 0.5,
+      "brightness": 0.4,
+      "contrast": 0.3,
+      "saturation": 0.3,
+      "hue": 0.03,
+      "blur_p": 0.2,
+      "noise_p": 0.3,
+      "noise": 0.04
+    },
+    "augmentation_device": "cuda",
+    "background_photos": 0,
+    "own_photos_per_class": {
+      "apple": 6,
+      "banana": 6,
+      "carrot": 8,
+      "cauliflower": 10,
+      "corn": 10,
+      "cucumber": 9,
+      "eggplant": 9,
+      "kiwi": 10,
+      "lemon": 10,
+      "onion": 9,
+      "orange": 9,
+      "pear": 7,
+      "pepper": 13,
+      "potato": 9,
+      "tomato": 9
+    },
+    "own_photos_removed": {
+      "duplicate": 0,
+      "same_image_in_several_classes": 0,
+      "also_in_real_world_test": 0
+    },
+    "mixed_precision_fp16": true,
+    "cudnn_deterministic": false
+  },
+  "selection_set": "validation images placed once (fixed seed) on new backgrounds",
+  "model_comparison_on_validation": [
+    {
+      "model": "baseline_cnn",
+      "val_acc": 0.7807,
+      "val_macro_f1": 0.8129,
+      "valbg_acc": 0.632,
+      "valbg_macro_f1": 0.6367,
+      "params_M": 0.2436,
+      "size_MB": 0.9884,
+      "cpu_latency_ms": 39.3901,
+      "deployable": false
+    },
+    {
+      "model": "efficientnet_b0",
+      "val_acc": 0.9921,
+      "val_macro_f1": 0.9942,
+      "valbg_acc": 0.9614,
+      "valbg_macro_f1": 0.9655,
+      "params_M": 4.028,
+      "size_MB": 16.4158,
+      "cpu_latency_ms": 32.2332,
+      "deployable": true
+    },
+    {
+      "model": "mobilenet_v3_small",
+      "val_acc": 0.9853,
+      "val_macro_f1": 0.9869,
+      "valbg_acc": 0.9113,
+      "valbg_macro_f1": 0.9197,
+      "params_M": 1.5343,
+      "size_MB": 6.2752,
+      "cpu_latency_ms": 8.2487,
+      "deployable": true
+    }
+  ],
+  "selected_model": "efficientnet_b0",
+  "thresholds": {
+    "min_top_score": 0.3,
+    "min_margin": 0.15
+  },
+  "threshold_stats_val": {
+    "selection_set": "validation images on new backgrounds",
+    "val_coverage": 0.986851,
+    "val_accuracy_when_accepted": 0.969266,
+    "val_accuracy_when_flagged": 0.373333
+  },
+  "test_metrics": {
+    "accuracy": 0.981017,
+    "macro_precision": 0.984799,
+    "macro_recall": 0.970826,
+    "macro_f1": 0.975529,
+    "n_images": 7533,
+    "flagged_uncertain_rate": 0.003717,
+    "accuracy_when_not_flagged": 0.983478
+  },
+  "per_class_test": {
+    "apple": {
+      "precision": 0.9933,
+      "recall": 0.995,
+      "f1-score": 0.9942,
+      "support": 600.0
+    },
+    "banana": {
+      "precision": 0.9966,
+      "recall": 0.9983,
+      "f1-score": 0.9975,
+      "support": 595.0
+    },
+    "orange": {
+      "precision": 0.9983,
+      "recall": 0.9983,
+      "f1-score": 0.9983,
+      "support": 601.0
+    },
+    "lemon": {
+      "precision": 0.997,
+      "recall": 0.997,
+      "f1-score": 0.997,
+      "support": 332.0
+    },
+    "pear": {
+      "precision": 0.966,
+      "recall": 0.995,
+      "f1-score": 0.9803,
+      "support": 600.0
+    },
+    "kiwi": {
+      "precision": 0.9981,
+      "recall": 1.0,
+      "f1-score": 0.9991,
+      "support": 537.0
+    },
+    "strawberry": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 600.0
+    },
+    "tomato": {
+      "precision": 0.9983,
+      "recall": 0.9917,
+      "f1-score": 0.995,
+      "support": 601.0
+    },
+    "potato": {
+      "precision": 1.0,
+      "recall": 0.9934,
+      "f1-score": 0.9967,
+      "support": 452.0
+    },
+    "onion": {
+      "precision": 0.933,
+      "recall": 1.0,
+      "f1-score": 0.9654,
+      "support": 599.0
+    },
+    "cucumber": {
+      "precision": 0.9055,
+      "recall": 0.9966,
+      "f1-score": 0.9489,
+      "support": 596.0
+    },
+    "carrot": {
+      "precision": 0.9804,
+      "recall": 1.0,
+      "f1-score": 0.9901,
+      "support": 50.0
+    },
+    "pepper": {
+      "precision": 0.9901,
+      "recall": 0.9967,
+      "f1-score": 0.9934,
+      "support": 601.0
+    },
+    "eggplant": {
+      "precision": 1.0,
+      "recall": 0.886,
+      "f1-score": 0.9395,
+      "support": 228.0
+    },
+    "cauliflower": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 236.0
+    },
+    "corn": {
+      "precision": 1.0,
+      "recall": 0.6852,
+      "f1-score": 0.8132,
+      "support": 305.0
+    }
+  },
+  "test_metrics_new_backgrounds": {
+    "accuracy": 0.955795,
+    "macro_precision": 0.961211,
+    "macro_recall": 0.947877,
+    "macro_f1": 0.95242,
+    "n_images": 7533,
+    "flagged_uncertain_rate": 0.014602,
+    "accuracy_when_not_flagged": 0.964704
+  },
+  "per_class_test_new_backgrounds": {
+    "apple": {
+      "precision": 0.9068,
+      "recall": 0.9567,
+      "f1-score": 0.9311,
+      "support": 600.0
+    },
+    "banana": {
+      "precision": 0.9966,
+      "recall": 0.9731,
+      "f1-score": 0.9847,
+      "support": 595.0
+    },
+    "orange": {
+      "precision": 0.946,
+      "recall": 0.9917,
+      "f1-score": 0.9683,
+      "support": 601.0
+    },
+    "lemon": {
+      "precision": 0.9909,
+      "recall": 0.9849,
+      "f1-score": 0.9879,
+      "support": 332.0
+    },
+    "pear": {
+      "precision": 0.915,
+      "recall": 0.9333,
+      "f1-score": 0.9241,
+      "support": 600.0
+    },
+    "kiwi": {
+      "precision": 0.9796,
+      "recall": 0.9814,
+      "f1-score": 0.9805,
+      "support": 537.0
+    },
+    "strawberry": {
+      "precision": 0.995,
+      "recall": 0.995,
+      "f1-score": 0.995,
+      "support": 600.0
+    },
+    "tomato": {
+      "precision": 0.9686,
+      "recall": 0.975,
+      "f1-score": 0.9718,
+      "support": 601.0
+    },
+    "potato": {
+      "precision": 0.9659,
+      "recall": 0.9403,
+      "f1-score": 0.9529,
+      "support": 452.0
+    },
+    "onion": {
+      "precision": 0.9172,
+      "recall": 0.98,
+      "f1-score": 0.9475,
+      "support": 599.0
+    },
+    "cucumber": {
+      "precision": 0.918,
+      "recall": 0.9396,
+      "f1-score": 0.9287,
+      "support": 596.0
+    },
+    "carrot": {
+      "precision": 0.9615,
+      "recall": 1.0,
+      "f1-score": 0.9804,
+      "support": 50.0
+    },
+    "pepper": {
+      "precision": 0.9705,
+      "recall": 0.9867,
+      "f1-score": 0.9785,
+      "support": 601.0
+    },
+    "eggplant": {
+      "precision": 0.9947,
+      "recall": 0.8202,
+      "f1-score": 0.899,
+      "support": 228.0
+    },
+    "cauliflower": {
+      "precision": 0.9712,
+      "recall": 1.0,
+      "f1-score": 0.9854,
+      "support": 236.0
+    },
+    "corn": {
+      "precision": 0.9818,
+      "recall": 0.7082,
+      "f1-score": 0.8229,
+      "support": 305.0
+    }
+  },
+  "latency": {
+    "cpu_ms_per_image": 34.103057,
+    "gpu_ms_per_image": 8.734106,
+    "model_file_MB": 16.415795
+  },
+  "real_world_test": null,
+  "total_runtime_minutes": 35.04576
+}

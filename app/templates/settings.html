@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, invalid with context %}
+{% block title %}{{ _('Settings') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ _('Settings') }}</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" class="card sf-card" novalidate><div class="card-body">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2 class="h6">{{ _('Profile') }}</h2>
+      <div class="mb-3">
+        <label class="form-label" for="name">{{ _('Name') }}</label>
+        <input class="form-control {{ invalid(errors, 'name') }}" id="name" name="name" value="{{ current_user.name }}" maxlength="120">
+        {{ field_error(errors, 'name') }}
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label" for="language">{{ _('Language') }}</label>
+          <select class="form-select" id="language" name="language" aria-describedby="langHelp">
+            <option value="en" {{ 'selected' if current_user.language == 'en' }}>English</option>
+            <option value="fr" {{ 'selected' if current_user.language == 'fr' }}>Français</option>
+            <option value="ar" {{ 'selected' if current_user.language == 'ar' }}>العربية</option>
+          </select>
+          <div id="langHelp" class="form-text">{{ _('French and Arabic show English text until translation files are added.') }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="timezone">{{ _('Timezone') }}</label>
+          <input class="form-control {{ invalid(errors, 'timezone') }}" id="timezone" name="timezone" list="tzlist" value="{{ current_user.timezone }}">
+          <datalist id="tzlist">{% for tz in timezones %}<option value="{{ tz }}">{% endfor %}</datalist>
+          {{ field_error(errors, 'timezone') }}
+        </div>
+      </div>
+
+      <h2 class="h6 mt-4" id="reminders">{{ _('Reminders') }}</h2>
+      <fieldset class="mb-3">
+        <legend class="form-label fs-6">{{ _('Remind me') }}</legend>
+        {% for o in offset_choices %}
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" name="offsets" value="{{ o }}" id="off{{ o }}" {{ 'checked' if o in current_user.offsets }}>
+          <label class="form-check-label" for="off{{ o }}">{{ ngettext('%(num)s day before', '%(num)s days before', o) if o else _('on the date') }}</label>
+        </div>
+        {% endfor %}
+        {{ field_error(errors, 'offsets') }}
+        <div class="form-text">{{ _('The largest value is also the "due soon" window.') }}</div>
+      </fieldset>
+      <div class="mb-3" style="max-width: 12rem">
+        <label class="form-label" for="reminder_hour">{{ _('At (local hour)') }}</label>
+        <input class="form-control {{ invalid(errors, 'reminder_hour') }}" type="number" min="0" max="23" id="reminder_hour" name="reminder_hour" value="{{ current_user.reminder_hour }}">
+        {{ field_error(errors, 'reminder_hour') }}
+      </div>
+      <button class="btn btn-success" type="submit">{{ _('Save settings') }}</button>
+    </div></form>
+
+    <div class="card sf-card border-danger mt-4"><div class="card-body">
+      <h2 class="h6 text-danger">{{ _('Delete my account') }}</h2>
+      <p class="small text-muted">{{ _('Permanently deletes your account, inventory, photos, reminders and logs. This cannot be undone.') }}</p>
+      <form method="post" action="{{ url_for('main.delete_account') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label small" for="del_password">{{ _('Confirm with your password') }}</label>
+        <input class="form-control mb-2" type="password" id="del_password" name="password" required autocomplete="current-password">
+        <button class="btn btn-outline-danger" type="submit">{{ _('Delete everything') }}</button>
+      </form>
+    </div></div>
+  </div>
+
+  {# Account card: first on phones (log out is easy to reach), right column on desktop #}
+  <div class="col-lg-5 order-first order-lg-last">
+    <div class="card sf-card"><div class="card-body">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <span class="sf-avatar" aria-hidden="true">{{ current_user.name[:1]|upper }}</span>
+        <div class="min-w-0">
+          <div class="fw-semibold text-truncate">{{ current_user.name }}</div>
+          <div class="small text-muted text-truncate">{{ current_user.email }}</div>
+        </div>
+      </div>
+      <div class="d-grid gap-2">
+        <a class="btn btn-outline-success" href="{{ url_for('main.phone') }}"><i class="bi bi-phone"></i> {{ _('Open on another phone') }}</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="d-grid">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-box-arrow-right"></i> {{ _('Log out') }}</button>
+        </form>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

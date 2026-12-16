@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Welcome') }}{% endblock %}
+{% block content %}
+<section class="sf-hero row align-items-center g-4 py-4">
+  <div class="col-lg-7">
+    <p class="sf-eyebrow">{{ _('Food inventory · expiry dates · less waste') }}</p>
+    <h1 class="display-5 fw-bold">{{ _('Know what is in your kitchen, and what to eat first.') }}</h1>
+    <p class="lead text-muted">
+      {{ _('Photograph a product or add it by hand. SmartFood AI suggests what the food is, reads the printed date from the label, and reminds you before the date arrives.') }}
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-success btn-lg" href="{{ url_for('auth.register') }}">{{ _('Create an account') }}</a>
+      <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}">{{ _('Log in') }}</a>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="sf-hero-card">
+      <div class="sf-step"><span>1</span><div><strong>{{ _('Upload a photo') }}</strong><br><small class="text-muted">{{ _('From your phone or computer. No webcam needed.') }}</small></div></div>
+      <div class="sf-step"><span>2</span><div><strong>{{ _('Check the suggestion') }}</strong><br><small class="text-muted">{{ _('The model and the label reader propose; you confirm or correct.') }}</small></div></div>
+      <div class="sf-step"><span>3</span><div><strong>{{ _('Get reminded') }}</strong><br><small class="text-muted">{{ _('See what needs attention first and find recipes that use it.') }}</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="row g-3 mt-2">
+  {% for icon, title, text in [
+      ('camera', _('Food recognition'), _('A trained image classifier suggests the food category and tells you when it is unsure.')),
+      ('upc-scan', _('Date reading'), _('OCR reads "best before" or "use by" text. Ambiguous dates are never guessed.')),
+      ('bell', _('Reminders'), _('Configurable in-app reminders before the date, without duplicates.')),
+      ('egg-fried', _('Recipe ideas'), _('Simple recipes ranked by what you have and what is due soon.'))] %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 sf-card"><div class="card-body">
+      <i class="bi bi-{{ icon }} sf-feature-icon"></i>
+      <h2 class="h6 mt-2">{{ title }}</h2>
+      <p class="small text-muted mb-0">{{ text }}</p>
+    </div></div>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

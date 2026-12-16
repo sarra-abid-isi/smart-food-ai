@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error with context %}
+{% block title %}{{ _('Add food') }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{{ _('Add food') }}</h1>
+<p class="text-muted">{{ _('Both photos are optional. Every suggestion can be corrected before saving.') }}</p>
+
+<div class="row g-4">
+  <!-- Step 1: food photo -->
+  <div class="col-lg-6">
+    <div class="card sf-card h-100"><div class="card-body">
+      <h2 class="h6"><span class="sf-num">1</span> {{ _('Photo of the food') }}</h2>
+      {% if not classifier.available %}
+        <div class="alert alert-secondary small" role="status">
+          <i class="bi bi-info-circle"></i> {{ _('Food recognition is not available yet:') }} {{ classifier.message }}
+          {{ _('You can still attach the photo and fill the form manually.') }}
+        </div>
+      {% endif %}
+      <label class="sf-picker" id="food_picker">
+        <input type="file" id="food_image" accept="image/*">
+        <span class="sf-picker-empty">
+          <i class="bi bi-camera"></i>
+          <span class="sf-picker-title">{{ _('Take or choose a photo') }}</span>
+          <small class="text-muted">{{ _('One food, well lit, filling the frame') }}</small>
+        </span>
+        <img id="food_preview" class="sf-preview d-none" alt="{{ _('Selected food photo') }}">
+      </label>
+      <button class="btn btn-success w-100 mt-2" type="button" id="btn_predict" disabled>
+        <i class="bi bi-magic"></i> {{ _('Recognise food') }}
+      </button>
+      <div id="predict_result" class="mt-3" aria-live="polite"></div>
+    </div></div>
+  </div>
+
+  <!-- Step 2: label photo -->
+  <div class="col-lg-6">
+    <div class="card sf-card h-100"><div class="card-body">
+      <h2 class="h6"><span class="sf-num">2</span> {{ _('Close-up of the printed date') }}</h2>
+      <label class="sf-picker" id="label_picker">
+        <input type="file" id="label_image" accept="image/*">
+        <span class="sf-picker-empty">
+          <i class="bi bi-upc-scan"></i>
+          <span class="sf-picker-title">{{ _('Photo of the date') }}</span>
+          <small class="text-muted">{{ _('Get close: the date should fill the photo') }}</small>
+        </span>
+        <img id="label_preview" class="sf-preview d-none" alt="{{ _('Selected label photo') }}">
+      </label>
+      <button class="btn btn-success w-100 mt-2" type="button" id="btn_ocr" disabled>
+        <i class="bi bi-upc-scan"></i> {{ _('Read the date') }}
+      </button>
+      <div id="ocr_result" class="mt-3" aria-live="polite"></div>
+    </div></div>
+  </div>
+
+  <!-- Step 3: confirm -->
+  <div class="col-12">
+    <div class="card sf-card"><div class="card-body">
+      <h2 class="h6"><span class="sf-num">3</span> {{ _('Check and save') }}</h2>
+      <form method="post" id="item_form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="upload_token" id="upload_token" value="{{ form.get('upload_token', '') }}">
+        <input type="hidden" name="recognition_log_id" id="recognition_log_id" value="{{ form.get('recognition_log_id', '') }}">
+        <input type="hidden" name="ocr_log_id" id="ocr_log_id" value="{{ form.get('ocr_log_id', '') }}">
+        {% with v=form %}{% include "_item_fields.html" %}{% endwith %}
+
+        <div class="form-check mt-3 {{ '' if form.get('ocr_log_id') else 'd-none' }}" id="confirm_box">
+          <input class="form-check-input" type="checkbox" value="1" id="ocr_date_confirmed" name="ocr_date_confirmed" {{ 'checked' if form.get('ocr_date_confirmed') }}>
+          <label class="form-check-label" for="ocr_date_confirmed">
+            {{ _('I checked this date and its type against the label myself.') }}
+          </label>
+          {{ field_error(errors, 'ocr_date_confirmed') }}
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+          <button class="btn btn-success btn-lg-sm" type="submit"><i class="bi bi-check2"></i> {{ _('Save to inventory') }}</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('inventory.inventory') }}">{{ _('Cancel') }}</a>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SF_TEXT = {
+                    working: {{ _('Working…')|tojson }},
+                    topPredictions: {{ _('Model suggestions (click to use):')|tojson }},
+                    score: {{ _('score')|tojson }},
+                    scoreNote: {{ _('Scores are raw model outputs, not probabilities.')|tojson }},
+                    ocrText: {{ _('Text read from the label:')|tojson }},
+                    noText: {{ _('(no text found)')|tojson }},
+                    candidates: {{ _('Dates found, choose the right one:')|tojson }},
+                    noDate: {{ _('No date found. Please type it from the label.')|tojson }},
+                    ambiguous: {{ _('Ambiguous: which one is printed on the label?')|tojson }},
+                    use: {{ _('Use')|tojson }},
+                    types: {{ {'use_by': L.date_type.use_by|string, 'best_before': L.date_type.best_before|string, 'manufacture': _('Production date')|string, 'unknown': _('Type unknown')|string}|tojson }},
+                    checkType: {{ _('Check the date type on the label.')|tojson }},
+                    networkError: {{ _('Network error. Please try again.')|tojson }},
+                    preparing: {{ _('Preparing photo…')|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/add_food.js') }}"></script>
+{% endblock %}

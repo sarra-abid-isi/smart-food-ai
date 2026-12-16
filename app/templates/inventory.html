@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row with context %}
+{% block title %}{{ _('My inventory') }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ _('My inventory') }}</h1>
+  <a class="btn btn-success d-none d-lg-inline-block" href="{{ url_for('inventory.add_item') }}"><i class="bi bi-plus-lg"></i> {{ _('Add food') }}</a>
+</div>
+
+{% set active_filters = (args.get('category') or args.get('state') or args.get('location') or (args.get('sort') and args.get('sort') != 'date')) %}
+<form class="card sf-card sf-toolbar mb-3" method="get" role="search">
+  <div class="card-body">
+    <div class="d-flex gap-2 d-lg-none">
+      <div class="sf-search"><i class="bi bi-search" aria-hidden="true"></i>
+      <input class="form-control" type="search" name="q" value="{{ args.get('q', '') }}" placeholder="{{ _('Search…') }}" aria-label="{{ _('Search') }}"></div>
+      <button class="btn {{ 'btn-success' if active_filters else 'btn-outline-secondary' }} flex-shrink-0" type="button" data-bs-toggle="collapse" data-bs-target="#filters" aria-expanded="false" aria-controls="filters" aria-label="{{ _('Filters') }}"><i class="bi bi-sliders"></i></button>
+    </div>
+  <div class="collapse d-lg-block {{ 'show' if active_filters }}" id="filters">
+  <div class="row g-2 align-items-end pt-2 pt-lg-0">
+    <div class="col-12 col-md-3 d-none d-lg-block">
+      <label class="form-label small" for="q">{{ _('Search') }}</label>
+      <div class="sf-search"><i class="bi bi-search" aria-hidden="true"></i>
+      <input class="form-control" id="q" name="q_desktop" value="{{ args.get('q', '') }}" placeholder="{{ _('e.g. milk') }}" oninput="this.form.q.value=this.value"></div>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small" for="category">{{ _('Category') }}</label>
+      <select class="form-select" id="category" name="category">
+        <option value="">{{ _('All') }}</option>
+        {% for c in CATEGORIES %}<option value="{{ c }}" {{ 'selected' if args.get('category') == c }}>{{ L.category[c] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small" for="state">{{ _('Date status') }}</label>
+      <select class="form-select" id="state" name="state">
+        <option value="">{{ _('All') }}</option>
+        <option value="attention" {{ 'selected' if args.get('state') == 'attention' }}>{{ _('Needs attention') }}</option>
+        {% for s in ['expired', 'due_today', 'due_soon', 'upcoming', 'no_date'] %}
+        <option value="{{ s }}" {{ 'selected' if args.get('state') == s }}>{{ L.state[s] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small" for="location">{{ _('Location') }}</label>
+      <select class="form-select" id="location" name="location">
+        <option value="">{{ _('All') }}</option>
+        {% for l in STORAGE_LOCATIONS %}<option value="{{ l }}" {{ 'selected' if args.get('location') == l }}>{{ L.storage[l] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small" for="sort">{{ _('Sort by') }}</label>
+      <select class="form-select" id="sort" name="sort">
+        <option value="date" {{ 'selected' if args.get('sort', 'date') == 'date' }}>{{ _('Nearest date') }}</option>
+        <option value="name" {{ 'selected' if args.get('sort') == 'name' }}>{{ _('Name') }}</option>
+        <option value="added" {{ 'selected' if args.get('sort') == 'added' }}>{{ _('Recently added') }}</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-1 d-grid">
+      <button class="btn btn-outline-success" type="submit" aria-label="{{ _('Apply filters') }}"><i class="bi bi-funnel"></i><span class="d-lg-none ms-1">{{ _('Apply') }}</span></button>
+    </div>
+  </div>
+  </div>
+  </div>
+  <input type="hidden" name="item_status" value="{{ args.get('item_status', 'available') }}">
+</form>
+
+<ul class="nav nav-pills sf-segmented mb-3 small">
+  {% for s in ['available', 'consumed', 'discarded'] %}
+  <li class="nav-item"><a class="nav-link {{ 'active' if args.get('item_status', 'available') == s }}" href="{{ url_for('inventory.inventory', item_status=s) }}">{{ L.item_status[s] }}</a></li>
+  {% endfor %}
+</ul>
+
+{% if items %}
+  <p class="small text-muted">{{ ngettext('%(num)s item', '%(num)s items', items|length) }}</p>
+  <div class="list-group sf-list">
+    {% for item in items %}{{ item_row(item, states[item.id]) }}{% endfor %}
+  </div>
+{% else %}
+  <div class="sf-empty">
+    {{ _('No items match these filters.') }}
+    <a href="{{ url_for('inventory.add_item') }}">{{ _('Add a food item') }}</a>
+  </div>
+{% endif %}
+{% endblock %}
