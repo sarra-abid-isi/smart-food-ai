@@ -5,6 +5,8 @@ Builds a tiny random model in the same format as the Colab export
 is not installed.
 """
 import json
+import os
+import time
 
 import pytest
 
@@ -44,6 +46,47 @@ def test_mismatched_class_file_is_rejected(model_dir):
     food_classifier._cache.clear()
     status = food_classifier.status(model_dir)
     assert status["available"] is False
+
+
+def _wait_for_warm_up(timeout=60):
+    deadline = time.monotonic() + timeout
+    while food_classifier._warming and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert not food_classifier._warming, "background model load did not finish"
+
+
+def test_status_without_wait_loads_model_in_background(model_dir):
+    food_classifier._cache.clear()
+    status = food_classifier.status(model_dir, wait=False)
+    assert status == {"available": True, "loading": True}     # returned before loading
+    _wait_for_warm_up()
+    status = food_classifier.status(model_dir, wait=False)
+    assert status["available"] is True and status["model_version"] == "test-1"
+    assert "loading" not in status
+
+
+def test_status_without_wait_reports_missing_files_without_loading(tmp_path):
+    status = food_classifier.status(tmp_path, wait=False)
+    assert status["available"] is False and "model.pth" in status["message"]
+    assert not food_classifier._warming
+
+
+def test_failed_background_load_is_reported_until_files_change(model_dir):
+    names_file = model_dir / "class_names.json"
+    names_file.write_text(json.dumps(["only_one"]))
+    food_classifier._cache.clear()
+    assert food_classifier.status(model_dir, wait=False)["loading"] is True
+    _wait_for_warm_up()
+    status = food_classifier.status(model_dir, wait=False)
+    assert status["available"] is False and "does not match" in status["message"]
+    assert not food_classifier._warming                        # no retry on every page view
+
+    names_file.write_text(json.dumps(["apple", "banana", "tomato"]))
+    later = names_file.stat().st_mtime + 5
+    os.utime(names_file, (later, later))                       # make sure the mtime changes
+    assert food_classifier.status(model_dir, wait=False)["loading"] is True
+    _wait_for_warm_up()
+    assert food_classifier.status(model_dir, wait=False)["available"] is True
 
 
 def test_api_predict_with_model(app, client, alice, model_dir):

@@ -146,7 +146,8 @@ def inventory():
 @bp.route("/items/new", methods=["GET", "POST"])
 @login_required
 def add_item():
-    errors, form = {}, {}
+    # A new item is usually bought today: prefill the purchase date (user's timezone).
+    errors, form = {}, {"purchase_date": user_today().isoformat()}
     if request.method == "POST":
         form = request.form.to_dict()
         item, errors = create_item(form)
@@ -155,7 +156,8 @@ def add_item():
             return redirect(url_for("inventory.item_detail", item_id=item.id))
         flash(_("Please correct the highlighted fields."), "danger")
     return render_template("add_food.html", errors=errors, form=form,
-                           classifier=food_classifier.status(current_app.config["MODEL_DIR"]))
+                           # wait=False: the page never waits for the model to load.
+                           classifier=food_classifier.status(current_app.config["MODEL_DIR"], wait=False))
 
 
 @bp.route("/items/<int:item_id>")

@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()  # read .env before the config is imported
 
 from app import create_app, start_scheduler  # noqa: E402
+from app.services import food_classifier  # noqa: E402
 
 app = create_app()
 
@@ -32,6 +33,9 @@ def main():
     # (WERKZEUG_RUN_MAIN=true) serves requests, so start the scheduler there.
     if not debug or os.environ.get("WERKZEUG_RUN_MAIN") == "true":
         start_scheduler(app)
+        # Load the food recognition model in the background now, instead of
+        # making the first "Add food" or "Recognise food" click wait for it.
+        food_classifier.warm_up(app.config["MODEL_DIR"])
 
     if lan and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         from app.net import lan_url, print_qr

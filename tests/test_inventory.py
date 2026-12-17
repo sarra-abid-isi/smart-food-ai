@@ -107,6 +107,18 @@ def test_forged_upload_token_is_ignored(client, alice):
     assert item["has_image"] is False
 
 
+def test_add_form_prefills_purchase_date_with_today(app, client, alice):
+    from app.models import User
+    from app.services.expiry_service import local_today
+    with app.app_context():
+        today = local_today(db.session.get(User, alice).timezone).isoformat()
+    page = client.get("/items/new").get_data(as_text=True)
+    assert f'name="purchase_date" value="{today}"' in page
+    # After a failed save, the form shows what the user submitted, not today.
+    page = client.post("/items/new", data={**MILK, "name": "", "purchase_date": "2020-05-01"}).get_data(as_text=True)
+    assert 'name="purchase_date" value="2020-05-01"' in page
+
+
 def test_html_add_and_status_pages(app, client, alice):
     r = client.post("/items/new", data=MILK)
     assert r.status_code == 302
